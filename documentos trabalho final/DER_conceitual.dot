@@ -1,0 +1,98 @@
+// DER conceitual - Estacionamento (notação: entidade-relacionamento com cardinalidades (min,max))
+// Fonte editável (Graphviz). Para regerar:  dot -Tpng -Gdpi=170 DER_conceitual.dot -o DER_conceitual.png
+digraph DER {
+    graph [rankdir=LR, fontname="DejaVu Sans", nodesep=0.5, ranksep=0.85, fontsize=13, pad=0.4, splines=true,
+           labelloc=b, labeljust=l,
+           label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#FAFAFA">
+             <TR><TD ALIGN="LEFT"><B>Legenda</B></TD></TR>
+             <TR><TD ALIGN="LEFT">Retângulo = entidade (atributos dentro do retângulo).   Losango = relacionamento.</TD></TR>
+             <TR><TD ALIGN="LEFT">Retângulo de borda dupla com losango = entidade associativa (resolve o N:N VEÍCULO × VAGA).</TD></TR>
+             <TR><TD ALIGN="LEFT"><U>Sublinhado</U> = identificador.   "(0,1)" após o atributo = opcional (os demais são obrigatórios).</TD></TR>
+             <TR><TD ALIGN="LEFT">"(mín,máx)" junto à linha = cardinalidade da entidade no relacionamento (N = muitos).</TD></TR>
+             <TR><TD ALIGN="LEFT">Valores únicos: CLIENTE.cpf, VEÍCULO.placa, VAGA.codigo, CATEGORIA_VEÍCULO.nome.</TD></TR>
+           </TABLE>>];
+    node [fontname="DejaVu Sans", fontsize=13];
+    edge [fontname="DejaVu Sans", fontsize=13, dir=none, labeldistance=2.3, labelangle=0, penwidth=1.3];
+
+    CLIENTE [shape=plain, label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#EAF2FB">
+        <TR><TD BGCOLOR="#9DC3E6"><B>CLIENTE</B></TD></TR>
+        <TR><TD ALIGN="LEFT"><U>id_cliente</U></TD></TR>
+        <TR><TD ALIGN="LEFT">nome</TD></TR>
+        <TR><TD ALIGN="LEFT">cpf</TD></TR>
+        <TR><TD ALIGN="LEFT">telefone (0,1)</TD></TR>
+        <TR><TD ALIGN="LEFT">email (0,1)</TD></TR>
+        <TR><TD ALIGN="LEFT">data_cadastro</TD></TR>
+      </TABLE>>];
+
+    VEICULO [shape=plain, label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#EAF2FB">
+        <TR><TD BGCOLOR="#9DC3E6"><B>VEÍCULO</B></TD></TR>
+        <TR><TD ALIGN="LEFT"><U>id_veiculo</U></TD></TR>
+        <TR><TD ALIGN="LEFT">placa</TD></TR>
+        <TR><TD ALIGN="LEFT">modelo</TD></TR>
+        <TR><TD ALIGN="LEFT">cor (0,1)</TD></TR>
+      </TABLE>>];
+
+    CATEGORIA [shape=plain, label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#EAF2FB">
+        <TR><TD BGCOLOR="#9DC3E6"><B>CATEGORIA_VEÍCULO</B></TD></TR>
+        <TR><TD ALIGN="LEFT"><U>id_categoria</U></TD></TR>
+        <TR><TD ALIGN="LEFT">nome</TD></TR>
+        <TR><TD ALIGN="LEFT">valor_hora</TD></TR>
+        <TR><TD ALIGN="LEFT">valor_maximo_diario</TD></TR>
+      </TABLE>>];
+
+    VAGA [shape=plain, label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#EAF2FB">
+        <TR><TD BGCOLOR="#9DC3E6"><B>VAGA</B></TD></TR>
+        <TR><TD ALIGN="LEFT"><U>id_vaga</U></TD></TR>
+        <TR><TD ALIGN="LEFT">codigo</TD></TR>
+        <TR><TD ALIGN="LEFT">setor</TD></TR>
+        <TR><TD ALIGN="LEFT">tipo</TD></TR>
+        <TR><TD ALIGN="LEFT">ativa</TD></TR>
+      </TABLE>>];
+
+    PAGAMENTO [shape=plain, label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#EAF2FB">
+        <TR><TD BGCOLOR="#9DC3E6"><B>PAGAMENTO</B></TD></TR>
+        <TR><TD ALIGN="LEFT"><U>id_pagamento</U></TD></TR>
+        <TR><TD ALIGN="LEFT">forma_pagamento</TD></TR>
+        <TR><TD ALIGN="LEFT">valor_pago</TD></TR>
+        <TR><TD ALIGN="LEFT">data_pagamento</TD></TR>
+      </TABLE>>];
+
+    // relacionamentos
+    node [shape=diamond, style=filled, fillcolor="#FFF2CC", width=1.5, height=0.9];
+    POSSUI    [label="POSSUI"];
+    CLASSIFICA[label="CLASSIFICA"];
+    GERA      [label="GERA"];
+
+    // entidade associativa ESTADIA = losango ESTACIONA dentro de um retângulo duplo + atributos
+    subgraph cluster_estadia_externo {
+        style="rounded"; color="#2F5597"; penwidth=1.8; margin=8; label="";
+        subgraph cluster_estadia {
+            label=<<B>ESTADIA</B> (entidade associativa)>; labeljust=l; labelloc=t; fontsize=13;
+            style="rounded"; color="#2F5597"; penwidth=1.8; margin=14;
+            ESTACIONA [shape=diamond, style=filled, fillcolor="#FFF2CC", label="ESTACIONA", width=1.7, height=1.0];
+            ATR_ESTADIA [shape=plain, label=<
+              <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#EAF2FB">
+                <TR><TD ALIGN="LEFT"><U>id_estadia</U></TD></TR>
+                <TR><TD ALIGN="LEFT">data_entrada</TD></TR>
+                <TR><TD ALIGN="LEFT">data_saida (0,1)</TD></TR>
+                <TR><TD ALIGN="LEFT">valor_total (0,1)</TD></TR>
+              </TABLE>>];
+            ESTACIONA -> ATR_ESTADIA [style=dashed, penwidth=1];
+        }
+    }
+
+    // cardinalidades (mín,máx)
+    CLIENTE   -> POSSUI     [taillabel="(0,N)"];
+    POSSUI    -> VEICULO    [headlabel="(1,1)"];
+    CATEGORIA -> CLASSIFICA [taillabel="(0,N)"];
+    CLASSIFICA-> VEICULO    [headlabel="(1,1)"];
+    VEICULO   -> ESTACIONA  [taillabel="(0,N)"];
+    ESTACIONA -> VAGA       [headlabel="(0,N)"];
+    ESTACIONA -> GERA       [taillabel="(0,1)", labeldistance=3.2, labelangle=25];
+    GERA      -> PAGAMENTO  [headlabel="(1,1)"];
+}
