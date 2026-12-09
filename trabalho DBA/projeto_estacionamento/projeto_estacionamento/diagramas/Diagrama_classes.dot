@@ -1,0 +1,29 @@
+// Diagrama de classes (UML) - Estacionamento. Fonte editável (Graphviz).
+// Regerar: dot -Tpng -Gdpi=170 Diagrama_classes.dot -o Diagrama_classes.png
+digraph CLASSES {
+  graph [rankdir=TB, fontname="DejaVu Sans", nodesep=0.9, ranksep=1.0, pad=0.4, labelloc=b, labeljust=l, fontsize=11,
+    label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" BGCOLOR="#FAFAFA">
+      <TR><TD ALIGN="LEFT"><B>Notas</B></TD></TR>
+      <TR><TD ALIGN="LEFT">Estadia é uma classe associativa: resolve a associação muitos-para-muitos entre Veiculo e Vaga (um veículo usa várias vagas</TD></TR>
+      <TR><TD ALIGN="LEFT">ao longo do tempo e uma vaga recebe vários veículos) e guarda entrada, saída e valor. No banco ela vira a tabela estadia.</TD></TR>
+      <TR><TD ALIGN="LEFT">Chaves estrangeiras (id_cliente, id_categoria, id_veiculo, id_vaga, id_estadia) não aparecem como atributos: são as associações.</TD></TR>
+      <TR><TD ALIGN="LEFT">As operações são ilustrativas: neste projeto são feitas por comandos SQL (INSERT, UPDATE, SELECT), sem aplicação.</TD></TR>
+      <TR><TD ALIGN="LEFT">Multiplicidades: 1 = exatamente um   0..* = zero ou muitos   0..1 = zero ou um.   [0..1] após atributo = opcional.</TD></TR>
+    </TABLE>>];
+  node [shape=plain, fontname="DejaVu Sans", fontsize=11];
+  edge [dir=none, fontname="DejaVu Sans", fontsize=11, penwidth=1.3, labeldistance=2.4];
+  Cliente [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#FFFFFF"><TR><TD BGCOLOR="#DAE8FC" ALIGN="CENTER"><B>Cliente</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">- id_cliente : Integer {id}<BR/>- nome : String<BR/>- cpf : String {único}<BR/>- telefone : String [0..1]<BR/>- email : String [0..1]<BR/>- data_cadastro : Date</TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ cadastrarVeiculo(v : Veiculo)</TD></TR></TABLE>>];
+  CategoriaVeiculo [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#FFFFFF"><TR><TD BGCOLOR="#DAE8FC" ALIGN="CENTER"><B>CategoriaVeiculo</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">- id_categoria : Integer {id}<BR/>- nome : String {único}<BR/>- valor_hora : Decimal<BR/>- valor_maximo_diario : Decimal</TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ reajustar(percentual : Decimal)</TD></TR></TABLE>>];
+  Veiculo [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#FFFFFF"><TR><TD BGCOLOR="#DAE8FC" ALIGN="CENTER"><B>Veiculo</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">- id_veiculo : Integer {id}<BR/>- placa : String {único}<BR/>- modelo : String<BR/>- cor : String [0..1]</TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ estacionar(v : Vaga) : Estadia</TD></TR></TABLE>>];
+  Vaga [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#FFFFFF"><TR><TD BGCOLOR="#DAE8FC" ALIGN="CENTER"><B>Vaga</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">- id_vaga : Integer {id}<BR/>- codigo : String {único}<BR/>- setor : Char {A, B, C}<BR/>- tipo : String<BR/>- ativa : Boolean</TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ estaLivre() : Boolean<BR/>+ inativar()</TD></TR></TABLE>>];
+  Estadia [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#FFFFFF"><TR><TD BGCOLOR="#DAE8FC" ALIGN="CENTER"><FONT POINT-SIZE="10">«classe associativa»</FONT><BR/><B>Estadia</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">- id_estadia : Integer {id}<BR/>- data_entrada : DateTime<BR/>- data_saida : DateTime [0..1]<BR/>- valor_total : Decimal [0..1]</TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ encerrar(saida : DateTime)<BR/>+ calcularValor() : Decimal</TD></TR></TABLE>>];
+  Pagamento [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#FFFFFF"><TR><TD BGCOLOR="#DAE8FC" ALIGN="CENTER"><B>Pagamento</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">- id_pagamento : Integer {id}<BR/>- forma_pagamento : String<BR/>- valor_pago : Decimal<BR/>- data_pagamento : DateTime</TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ registrar()</TD></TR></TABLE>>];
+
+  Cliente          -> Veiculo   [label="  possui  ",    taillabel="1", headlabel="0..*"];
+  CategoriaVeiculo -> Veiculo   [label="  classifica  ",taillabel="1", headlabel="0..*"];
+  Veiculo          -> Estadia   [label="  realiza  ",   taillabel="1", headlabel="0..*"];
+  Vaga             -> Estadia   [label="  abriga  ",    taillabel="1", headlabel="0..*"];
+  Estadia          -> Pagamento [label="  gera  ",      taillabel="1", headlabel="0..1"];
+  {rank=same; Cliente; CategoriaVeiculo}
+  {rank=same; Veiculo; Vaga}
+}

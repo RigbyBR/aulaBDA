@@ -1,0 +1,46 @@
+// Diagrama de casos de uso (UML) - Estacionamento. Fonte editável (Graphviz).
+// Regerar: dot -Tpng -Gdpi=170 Diagrama_casos_de_uso.dot -o Diagrama_casos_de_uso.png  (precisa de ator.png na mesma pasta)
+digraph USECASE {
+  graph [rankdir=LR, fontname="DejaVu Sans", nodesep=0.35, ranksep=1.4, pad=0.4, splines=true, labelloc=b, labeljust=l, fontsize=11,
+    label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" BGCOLOR="#FAFAFA">
+      <TR><TD ALIGN="LEFT"><B>Legenda</B></TD></TR>
+      <TR><TD ALIGN="LEFT">Linha contínua = o ator participa do caso de uso.   Seta tracejada «include» = o caso de uso sempre usa o outro.</TD></TR>
+      <TR><TD ALIGN="LEFT">Seta vazada = generalização: o Gerente faz tudo o que o Atendente faz e mais os casos de uso de gestão.</TD></TR>
+      <TR><TD ALIGN="LEFT">Cliente é ator externo: interage com o atendente na portaria e não acessa o banco.</TD></TR>
+    </TABLE>>];
+  node [fontname="DejaVu Sans", fontsize=11];
+  edge [fontname="DejaVu Sans", fontsize=10, dir=none, penwidth=1.2];
+
+  Atendente [shape=none, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0"><TR><TD FIXEDSIZE="TRUE" WIDTH="44" HEIGHT="80"><IMG SRC="ator.png" SCALE="TRUE"/></TD></TR><TR><TD><B>Atendente</B></TD></TR></TABLE>>];
+  Gerente [shape=none, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0"><TR><TD FIXEDSIZE="TRUE" WIDTH="44" HEIGHT="80"><IMG SRC="ator.png" SCALE="TRUE"/></TD></TR><TR><TD><B>Gerente</B></TD></TR></TABLE>>];
+  Cliente [shape=none, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0"><TR><TD FIXEDSIZE="TRUE" WIDTH="44" HEIGHT="80"><IMG SRC="ator.png" SCALE="TRUE"/></TD></TR><TR><TD><B>Cliente</B><BR/>(ator externo)</TD></TR></TABLE>>];
+
+  subgraph cluster_sis {
+    label=<<B>Sistema de Estacionamento</B> (banco de dados PostgreSQL)>; labeljust=l; fontsize=13;
+    style="rounded"; color="#2F5597"; penwidth=1.8; margin=18;
+    node [shape=ellipse, style=filled, fillcolor="#EAF2FB", color="#2F5597"];
+    // operação diária (Atendente)
+    U1 [label="Cadastrar cliente"];
+    U2 [label="Cadastrar veículo"];
+    U3 [label="Registrar entrada\ndo veículo"];
+    U4 [label="Verificar vaga livre\n(RN08)", fillcolor="#FFF2CC"];
+    U5 [label="Registrar saída\ndo veículo"];
+    U6 [label="Calcular valor\nda estadia (RN09)", fillcolor="#FFF2CC"];
+    U7 [label="Registrar pagamento"];
+    U8 [label="Consultar veículos\nestacionados (Q06)"];
+    U9 [label="Consultar pendências\nde pagamento (Q08)"];
+    // gestão (Gerente)
+    G1 [label="Gerenciar vagas\n(cadastrar e inativar)"];
+    G2 [label="Gerenciar categorias\ne tarifas"];
+    G3 [label="Consultar receita\n(Q09 e Q10)"];
+    G4 [label="Consultar ocupação\ndas vagas (Q11)"];
+    G5 [label="Consultar clientes\npor consumo (Q12)"];
+  }
+  Atendente -> U3; Atendente -> U5; Atendente -> U7; Atendente -> U8; Atendente -> U9; Atendente -> U1; Atendente -> U2;
+  Gerente -> G1; Gerente -> G2; Gerente -> G3; Gerente -> G4; Gerente -> G5;
+  Gerente -> Atendente [arrowhead=empty, dir=forward, style=solid, label=" generaliza "];
+  U3 -> U4 [style=dashed, dir=forward, arrowhead=open, label="«include»"];
+  U5 -> U6 [style=dashed, dir=forward, arrowhead=open, label="«include»"];
+  U3 -> Cliente; U5 -> Cliente; U7 -> Cliente;
+  U4 -> Cliente [style=invis]; U6 -> Cliente [style=invis];
+}
